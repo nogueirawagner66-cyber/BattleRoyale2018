@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battle Royale 2018</title>
+<style>
+body{margin:0;overflow:hidden;background:#222}
+canvas{display:block}
+#info{position:absolute;top:10px;left:10px;color:white;font:bold 18px Arial}
+#controls{position:absolute;bottom:25px;width:100%;display:flex;justify-content:space-around}
+button{background:#333b;color:white;border:2px solid white;border-radius:50%;width:65px;height:65px;font-size:24px}
+</style>
+</head>
+<body>
+<div id="info">BATTLE ROYALE 2018 | VIDA: 100</div>
+<div id="controls">
+<button id="left">◀</button>
+<button id="forward">▲</button>
+<button id="right">▶</button>
+<button id="fire">🔫</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87ceeb);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,1000);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x444444,2));
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshLambertMaterial({color:0x477c38}));
+ground.rotation.x=-Math.PI/2;
+scene.add(ground);
+
+const player=new THREE.Group();
+const body=new THREE.Mesh(new THREE.BoxGeometry(1,1.5,.6),new THREE.MeshLambertMaterial({color:0x2255cc}));
+body.position.y=1;
+player.add(body);
+scene.add(player);
+
+camera.position.set(0,4,7);
+camera.lookAt(player.position);
+
+let moving={left:false,right:false,forward:false};
+function control(id,key){
+const b=document.getElementById(id);
+b.onpointerdown=()=>moving[key]=true;
+b.onpointerup=()=>moving[key]=false;
+b.onpointerleave=()=>moving[key]=false;
+}
+control("left","left");
+control("right","right");
+control("forward","forward");
+
+document.getElementById("fire").onclick=()=>{
+const shot=new THREE.Mesh(new THREE.SphereGeometry(.15),new THREE.MeshBasicMaterial({color:0xffff00}));
+shot.position.set(player.position.x,1,player.position.z-1);
+scene.add(shot);
+setTimeout(()=>scene.remove(shot),400);
+};
+
+function animate(){
+requestAnimationFrame(animate);
+if(moving.left)player.position.x-=.08;
+if(moving.right)player.position.x+=.08;
+if(moving.forward)player.position.z-=.08;
+camera.position.x=player.position.x;
+camera.position.z=player.position.z+7;
+camera.lookAt(player.position);
+renderer.render(scene,camera);
+}
+animate();
+window.onresize=()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+};
+</script>
+</body>
+</html>
